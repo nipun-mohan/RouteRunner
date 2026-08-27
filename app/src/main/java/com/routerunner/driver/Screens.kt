@@ -43,7 +43,8 @@ import com.routerunner.driver.presentation.*
  }
 }
 
-@Composable fun DriverNavigation(vm:DriverViewModel,state:DriverUiState){val nav=rememberNavController();NavHost(nav,"route",enterTransition={fadeIn()+slideInHorizontally{it/6}},exitTransition={fadeOut()}){
+@Composable fun DriverNavigation(vm:DriverViewModel,state:DriverUiState){val nav=rememberNavController();NavHost(nav,"dashboard",enterTransition={fadeIn(tween(260))+slideInHorizontally(tween(320)){it/8}},exitTransition={fadeOut(tween(180))}){
+ composable("dashboard"){DashboardScreen(state,{nav.navigate("route")},{nav.navigate("history")})}
  composable("route"){RouteScreen(state,{vm.selectStop(it);nav.navigate("stop/$it")},{nav.navigate("add")},{nav.navigate("load")},{vm.startRoute();nav.navigate("navigate")},{nav.navigate("history")})}
  composable("stop/{id}",arguments=listOf(navArgument("id"){type=NavType.IntType})){StopScreen(state,vm::scanNext,{vm.complete(DeliveryStatus.ATTEMPTED)},{nav.popBackStack()},{nav.navigate("proof")})}
  composable("proof"){ProofScreen(vm){nav.navigate("route"){popUpTo("route"){inclusive=true}}}}
@@ -53,7 +54,7 @@ import com.routerunner.driver.presentation.*
  composable("history"){DeliveryHistoryScreen(state,vm::undoStop){nav.popBackStack()}}
 }}
 
-@Composable private fun LegacyRouteScreen(state:DriverUiState,open:(Int)->Unit,add:()->Unit,load:()->Unit,navigate:()->Unit,history:()->Unit){var optimized by remember{mutableStateOf(false)};var expanded by remember{mutableStateOf(false)};val next=state.stops.firstOrNull{it.status==DeliveryStatus.PENDING}
+@Composable fun RouteScreen(state:DriverUiState,open:(Int)->Unit,add:()->Unit,load:()->Unit,navigate:()->Unit,history:()->Unit){var optimized by remember{mutableStateOf(false)};var expanded by remember{mutableStateOf(false)};val next=state.stops.firstOrNull{it.status==DeliveryStatus.PENDING}
  Box(Modifier.fillMaxSize().background(Mist)){Column{RouteHeader(state);RouteMap(state.stops,optimized,Modifier.fillMaxWidth().weight(.46f));Surface(Modifier.fillMaxWidth().weight(.54f),shape=RoundedCornerShape(topStart=30.dp,topEnd=30.dp),shadowElevation=18.dp){
   LazyColumn(contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    item{Box(Modifier.width(42.dp).height(5.dp).clip(CircleShape).background(Color(0xFFD5DAE5)).align(Alignment.CenterHorizontally));RouteSummary(state)}

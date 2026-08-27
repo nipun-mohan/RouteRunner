@@ -9,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.routerunner.driver.presentation.DriverViewModel
+import com.routerunner.driver.presentation.OnboardingStep
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,6 +23,14 @@ class MainActivity : ComponentActivity() {
 fun RouteRunnerApp(vm: DriverViewModel = viewModel()) {
     val state by vm.uiState.collectAsState()
     RouteRunnerTheme {
-        if (!state.signedIn) LoginScreen(state.loginError, vm::onSignIn) else DriverNavigation(vm, state)
+        when {
+            state.signedIn -> DriverNavigation(vm, state)
+            state.onboardingStep == OnboardingStep.SPLASH -> SplashScreen(vm::finishSplash)
+            state.onboardingStep == OnboardingStep.LANGUAGE -> LanguageScreen(vm::selectLanguage)
+            state.onboardingStep == OnboardingStep.INDUSTRY -> IndustryScreen(vm::selectIndustry, vm::onboardingBack)
+            state.onboardingStep == OnboardingStep.PHONE -> MobileLoginScreen(state.loginError, vm::requestOtp, vm::onboardingBack)
+            state.onboardingStep == OnboardingStep.OTP -> OtpScreen(state.mobileNumber, state.loginError, vm::verifyOtp, vm::onboardingBack)
+            else -> MobileLoginScreen(state.loginError, vm::requestOtp, vm::onboardingBack)
+        }
     }
 }

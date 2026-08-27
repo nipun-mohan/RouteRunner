@@ -35,7 +35,7 @@ private val RefBg = Color(0xFFF7F8FA)
 private val RefSoft = Color(0xFFF4F6F9)
 
 @Composable
-fun RouteScreen(
+private fun ReferenceRouteScreen(
     state: DriverUiState,
     open: (Int) -> Unit,
     add: () -> Unit,

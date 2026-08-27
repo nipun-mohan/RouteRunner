@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class OnboardingStep { SPLASH, LANGUAGE, INDUSTRY, PHONE, OTP, COMPLETE }
+
 data class DriverUiState(
     val signedIn: Boolean = false,
     val loginError: Boolean = false,
@@ -25,6 +27,10 @@ data class DriverUiState(
     val scannedPackages: Set<String> = emptySet(),
     val loadedPackages: Set<String> = emptySet(),
     val routeStarted: Boolean = false,
+    val onboardingStep: OnboardingStep = OnboardingStep.SPLASH,
+    val language: String = "English",
+    val industry: String = "Courier & Postal",
+    val mobileNumber: String = "",
 ) {
     val selectedStop get() = stops.firstOrNull { it.id == selectedStopId }
 }
@@ -44,8 +50,23 @@ class DriverViewModel(
 
     fun onSignIn(driverId: String, pin: String) = viewModelScope.launch {
         val result = signIn(driverId, pin)
-        _uiState.update { it.copy(signedIn = result.isSuccess, loginError = result.isFailure) }
+        _uiState.update { it.copy(signedIn = result.isSuccess, loginError = result.isFailure, onboardingStep = if(result.isSuccess) OnboardingStep.COMPLETE else it.onboardingStep) }
     }
+
+    fun finishSplash() = _uiState.update { it.copy(onboardingStep = OnboardingStep.LANGUAGE) }
+    fun selectLanguage(language: String) = _uiState.update { it.copy(language = language, onboardingStep = OnboardingStep.INDUSTRY) }
+    fun selectIndustry(industry: String) = _uiState.update { it.copy(industry = industry, onboardingStep = OnboardingStep.PHONE) }
+    fun requestOtp(phone: String) {
+        if (phone.filter(Char::isDigit).length < 10) { _uiState.update { it.copy(loginError = true) }; return }
+        _uiState.update { it.copy(mobileNumber = phone, loginError = false, onboardingStep = OnboardingStep.OTP) }
+    }
+    fun verifyOtp(otp: String) = onSignIn(_uiState.value.mobileNumber, otp)
+    fun onboardingBack() = _uiState.update { state -> state.copy(onboardingStep = when(state.onboardingStep) {
+        OnboardingStep.INDUSTRY -> OnboardingStep.LANGUAGE
+        OnboardingStep.PHONE -> OnboardingStep.INDUSTRY
+        OnboardingStep.OTP -> OnboardingStep.PHONE
+        else -> state.onboardingStep
+    }) }
 
     fun selectStop(id: Int) = _uiState.update { it.copy(selectedStopId = id, scannedPackages = emptySet()) }
 
