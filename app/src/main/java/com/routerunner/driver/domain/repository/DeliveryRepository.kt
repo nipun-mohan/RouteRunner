@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface DeliveryRepository {
     fun observeStops(): Flow<List<DeliveryStop>>
     suspend fun updateStatus(stopId: Int, status: DeliveryStatus)
+    suspend fun addStops(stops: List<DeliveryStop>)
 }
 
 interface AuthRepository {

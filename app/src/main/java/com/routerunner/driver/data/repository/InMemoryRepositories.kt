@@ -27,4 +27,7 @@ class InMemoryDeliveryRepository : DeliveryRepository {
     override suspend fun updateStatus(stopId: Int, status: DeliveryStatus) {
         stops.update { route -> route.map { if (it.id == stopId) it.copy(status = status) else it } }
     }
+    override suspend fun addStops(newStops: List<DeliveryStop>) {
+        stops.update { current -> current + newStops }
+    }
 }

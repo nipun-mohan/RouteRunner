@@ -25,6 +25,13 @@ The app follows MVVM and Clean Architecture:
 - Recipient name, photo confirmation, and delivery notes UI
 - In-session route status updates
 - Polished animated login, screen transitions, and proof-of-delivery states
+- Manifest scan/import simulation with CSV, photo, and voice entry choices
+- Manual delivery or pickup stop creation
+- Reverse-order vehicle loading with parcel-by-parcel scanning
+- Active turn-by-turn navigation simulation and arrival workflow
+- Delivery activity history with attempted-stop tracking and undo
+
+Camera OCR, live traffic-aware optimization, and embedded turn-by-turn maps are represented by local simulations in this MVP and can be connected to ML Kit, a routing API, and Google Navigation SDK.
 
 ## Run
 

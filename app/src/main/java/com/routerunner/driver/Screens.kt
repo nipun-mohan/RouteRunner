@@ -44,16 +44,21 @@ import com.routerunner.driver.presentation.*
 }
 
 @Composable fun DriverNavigation(vm:DriverViewModel,state:DriverUiState){val nav=rememberNavController();NavHost(nav,"route",enterTransition={fadeIn()+slideInHorizontally{it/6}},exitTransition={fadeOut()}){
- composable("route"){RouteScreen(state){vm.selectStop(it);nav.navigate("stop/$it")}}
+ composable("route"){RouteScreen(state,{vm.selectStop(it);nav.navigate("stop/$it")},{nav.navigate("add")},{nav.navigate("load")},{vm.startRoute();nav.navigate("navigate")},{nav.navigate("history")})}
  composable("stop/{id}",arguments=listOf(navArgument("id"){type=NavType.IntType})){StopScreen(state,vm::scanNext,{vm.complete(DeliveryStatus.ATTEMPTED)},{nav.popBackStack()},{nav.navigate("proof")})}
  composable("proof"){ProofScreen(vm){nav.navigate("route"){popUpTo("route"){inclusive=true}}}}
+ composable("add"){AddStopsScreen({nav.popBackStack()},vm::importManifest,vm::addManualStop)}
+ composable("load"){VehicleLoadingScreen(state,vm::loadNextPackage){nav.popBackStack()}}
+ composable("navigate"){ActiveNavigationScreen(state,{id->vm.selectStop(id);nav.navigate("stop/$id")}){nav.popBackStack()}}
+ composable("history"){DeliveryHistoryScreen(state,vm::undoStop){nav.popBackStack()}}
 }}
 
-@Composable fun RouteScreen(state:DriverUiState,open:(Int)->Unit){var optimized by remember{mutableStateOf(false)};var expanded by remember{mutableStateOf(false)};val next=state.stops.firstOrNull{it.status==DeliveryStatus.PENDING}
+@Composable fun RouteScreen(state:DriverUiState,open:(Int)->Unit,add:()->Unit,load:()->Unit,navigate:()->Unit,history:()->Unit){var optimized by remember{mutableStateOf(false)};var expanded by remember{mutableStateOf(false)};val next=state.stops.firstOrNull{it.status==DeliveryStatus.PENDING}
  Box(Modifier.fillMaxSize().background(Mist)){Column{RouteHeader(state);RouteMap(state.stops,optimized,Modifier.fillMaxWidth().weight(.46f));Surface(Modifier.fillMaxWidth().weight(.54f),shape=RoundedCornerShape(topStart=30.dp,topEnd=30.dp),shadowElevation=18.dp){
   LazyColumn(contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    item{Box(Modifier.width(42.dp).height(5.dp).clip(CircleShape).background(Color(0xFFD5DAE5)).align(Alignment.CenterHorizontally));RouteSummary(state)}
-   item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){FilledTonalButton({optimized=true},Modifier.weight(1f).height(52.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.filledTonalButtonColors(containerColor=Color(0xFFE9ECFF))){Icon(Icons.Default.AutoFixHigh,null);Spacer(Modifier.width(7.dp));Text(if(optimized)"Optimized" else "Optimize",fontWeight=FontWeight.Bold)};Button({next?.let{open(it.id)}},Modifier.weight(1f).height(52.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=BrandGreen)){Icon(Icons.Default.PlayArrow,null);Text("Start route",fontWeight=FontWeight.Bold)}}}
+   item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){FilledTonalButton({optimized=true},Modifier.weight(1f).height(52.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.filledTonalButtonColors(containerColor=Color(0xFFE9ECFF))){Icon(Icons.Default.AutoFixHigh,null);Spacer(Modifier.width(7.dp));Text(if(optimized)"Optimized" else "Optimize",fontWeight=FontWeight.Bold)};Button(navigate,Modifier.weight(1f).height(52.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=BrandGreen)){Icon(Icons.Default.PlayArrow,null);Text(if(state.routeStarted)"Resume" else "Start route",fontWeight=FontWeight.Bold)}}}
+   item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){RouteTool(Icons.Default.AddLocationAlt,"Add stops",add,Modifier.weight(1f));RouteTool(Icons.Default.Inventory,"Load",load,Modifier.weight(1f));RouteTool(Icons.Default.History,"History",history,Modifier.weight(1f))}}
    next?.let{item{Text("UP NEXT",color=BrandBlue,fontSize=12.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp);NextStop(it,open)}}
    item{Row(verticalAlignment=Alignment.CenterVertically){Text("All stops",Modifier.weight(1f),fontSize=19.sp,fontWeight=FontWeight.Bold);TextButton({expanded=!expanded}){Text(if(expanded)"Collapse" else "View all")}}}
    if(expanded)items(state.stops,key={it.id}){CompactStop(it,open)}
@@ -61,6 +66,8 @@ import com.routerunner.driver.presentation.*
  }}
  AnimatedVisibility(optimized,Modifier.align(Alignment.TopCenter).padding(top=90.dp),enter=slideInVertically{-it}+fadeIn()){Surface(shape=RoundedCornerShape(28.dp),color=Ink,shadowElevation=8.dp){Row(Modifier.padding(horizontal=17.dp,vertical=10.dp)){Icon(Icons.Default.Bolt,null,tint=Color(0xFFFFD166));Spacer(Modifier.width(7.dp));Text("Optimized · 18 min saved",color=Color.White,fontWeight=FontWeight.Bold)}}}
  }}
+
+@Composable private fun RouteTool(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,onClick:()->Unit,modifier:Modifier){Surface(modifier.clickable(onClick=onClick),shape=RoundedCornerShape(14.dp),color=Mist){Column(Modifier.padding(vertical=11.dp),horizontalAlignment=Alignment.CenterHorizontally){Icon(icon,null,tint=BrandBlue);Text(label,fontSize=11.sp,fontWeight=FontWeight.Bold)}}}
 
 @Composable private fun RouteHeader(state:DriverUiState){val pending=state.stops.count{it.status==DeliveryStatus.PENDING};Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal=18.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Good morning, Nipun",fontSize=13.sp,color=Color(0xFF667085));Text("Today’s route",fontSize=25.sp,fontWeight=FontWeight.Black)};Surface(shape=CircleShape,color=Color.White,shadowElevation=5.dp){BadgedBox({Badge(containerColor=WarmOrange){Text("$pending")}}){Icon(Icons.Default.LocalShipping,null,Modifier.padding(13.dp),BrandBlue)}}}}
 
