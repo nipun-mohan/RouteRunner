@@ -16,12 +16,15 @@ The app follows MVVM and Clean Architecture:
 ## Included
 
 - Driver ID and PIN sign-in
-- Daily route progress and ordered stop list
+- Animated map-first route dashboard with numbered stops
+- Route optimization feedback and prominent start-route action
+- Daily route progress, next-stop focus, and expandable stop list
 - Customer, address, time window, notes, and package details
 - Simulated package scanner (ready to replace with CameraX/ML Kit)
 - Delivered and attempted-delivery workflows
 - Recipient name, photo confirmation, and delivery notes UI
 - In-session route status updates
+- Polished animated login, screen transitions, and proof-of-delivery states
 
 ## Run
 
