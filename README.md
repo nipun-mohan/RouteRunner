@@ -37,6 +37,9 @@ The app follows MVVM and Clean Architecture:
 - Mobile-number authentication with OTP verification flow
 - Original command-center dashboard with live route, insights, timeline, and shortcuts
 - Responsive map workspace restored to avoid clipped buttons and oversized expandable cards
+- Functional onboarding localization for English, Hindi, Kannada, Tamil, French, and Spanish
+- Color-coded language and industry choices with responsive weighted lists
+- Meaningful splash story showing depot loading, optimized delivery progress, and proof synchronization
 
 Camera OCR, live traffic-aware optimization, and embedded turn-by-turn maps are represented by local simulations in this MVP and can be connected to ML Kit, a routing API, and Google Navigation SDK.
 

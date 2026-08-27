@@ -27,10 +27,10 @@ fun RouteRunnerApp(vm: DriverViewModel = viewModel()) {
             state.signedIn -> DriverNavigation(vm, state)
             state.onboardingStep == OnboardingStep.SPLASH -> SplashScreen(vm::finishSplash)
             state.onboardingStep == OnboardingStep.LANGUAGE -> LanguageScreen(vm::selectLanguage)
-            state.onboardingStep == OnboardingStep.INDUSTRY -> IndustryScreen(vm::selectIndustry, vm::onboardingBack)
-            state.onboardingStep == OnboardingStep.PHONE -> MobileLoginScreen(state.loginError, vm::requestOtp, vm::onboardingBack)
-            state.onboardingStep == OnboardingStep.OTP -> OtpScreen(state.mobileNumber, state.loginError, vm::verifyOtp, vm::onboardingBack)
-            else -> MobileLoginScreen(state.loginError, vm::requestOtp, vm::onboardingBack)
+            state.onboardingStep == OnboardingStep.INDUSTRY -> IndustryScreen(state.language, vm::selectIndustry, vm::onboardingBack)
+            state.onboardingStep == OnboardingStep.PHONE -> MobileLoginScreen(state.language, state.loginError, vm::requestOtp, vm::onboardingBack)
+            state.onboardingStep == OnboardingStep.OTP -> OtpScreen(state.language, state.mobileNumber, state.loginError, vm::verifyOtp, vm::onboardingBack)
+            else -> MobileLoginScreen(state.language, state.loginError, vm::requestOtp, vm::onboardingBack)
         }
     }
 }
