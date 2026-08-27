@@ -1,0 +1,34 @@
+# RouteRunner Driver
+
+Native Android delivery-driver MVP built with Kotlin and Jetpack Compose.
+
+## Architecture
+
+The app follows MVVM and Clean Architecture:
+
+- `domain/model`: framework-independent delivery entities
+- `domain/repository`: repository contracts
+- `domain/usecase`: focused business operations
+- `data/repository`: replaceable in-memory data sources for the MVP
+- `presentation`: immutable `DriverUiState` and lifecycle-aware ViewModel
+- Compose screens observe state and emit user events; they do not access repositories
+
+## Included
+
+- Driver ID and PIN sign-in
+- Daily route progress and ordered stop list
+- Customer, address, time window, notes, and package details
+- Simulated package scanner (ready to replace with CameraX/ML Kit)
+- Delivered and attempted-delivery workflows
+- Recipient name, photo confirmation, and delivery notes UI
+- In-session route status updates
+
+## Run
+
+Open this folder in Android Studio Ladybug or newer, allow Gradle sync, select an Android 8+ emulator/device, and run the `app` configuration.
+
+Demo credentials: enter any driver ID and any PIN with at least four characters.
+
+## Production next steps
+
+Replace sample data with an authenticated API, persist data using Room, queue offline sync with WorkManager, add CameraX barcode/photo capture, integrate navigation, encrypt customer data, and add dispatcher/admin tools.
